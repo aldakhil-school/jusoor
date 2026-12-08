@@ -307,7 +307,7 @@ function shuraPage() {
     e.preventDefault(); const err = $('#shErr'); if (!validate(f, err)) return;
     const n = collect(f);
     const btn = f.querySelector('button[type=submit]'); btn.disabled = true;
-    try { await send('shura', { role: n.role, goal: n.goal, videos: n.videos, project: n.project, other: n.other || '', amn: n.amn, day: n.day, time: n.time, name: n.name, idea: n.idea || '' }); } catch { btn.disabled = false; return sendErr(err); }
+    try { await send('shura', { role: n.role, goal: n.goal, videos: n.videos, project: n.project, other: n.other || '', amn: n.amn, name: n.name, idea: n.idea || '' }); } catch { btn.disabled = false; return sendErr(err); }
     store.set('shura', { at: Date.now() }); f.hidden = true; $('#shDone').hidden = false; $('#shDone').scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
 }
