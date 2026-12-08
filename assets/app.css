@@ -354,12 +354,8 @@ a.vcard:hover{transform:translateY(-3px)}
 .cert .btn svg{width:20px;height:20px}
 .ct-how{margin-top:14px}
 
-/* ═════ زر المظهر وخياراته ═════ */
-.theme-btn{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:rgba(var(--fg),.05);color:var(--soft);cursor:pointer;padding:0}
-.theme-btn:hover{color:var(--g);border-color:var(--g)}
-.theme-btn svg,.theme-seg svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-@media (max-width:980px){.theme-btn{margin-inline-start:auto}}
-@media (max-width:560px){.theme-btn{width:38px;height:38px}}
+/* ═════ خيار المظهر في صفحة المزيد ═════ */
+.theme-seg svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .theme-card{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:16px 18px;margin-top:10px;border-radius:18px}
 .theme-card>div:first-child{display:flex;flex-direction:column}
 .theme-card b{font-family:var(--f-display);font-size:18px;font-weight:600}
@@ -380,7 +376,7 @@ html[data-theme="light"]{
 html[data-theme="light"] body{background-image:radial-gradient(1200px 700px at 85% -10%,rgba(60,140,200,.14),transparent 60%),radial-gradient(900px 600px at 0% 110%,rgba(18,168,122,.10),transparent 60%),radial-gradient(rgba(10,41,56,.07) 1px,transparent 1.4px)}
 html[data-theme="light"] .top{background:rgba(255,255,255,.9)}
 html[data-theme="light"] .tabbar{background:rgba(255,255,255,.95)}
-html[data-theme="light"] .moe{filter:brightness(0);opacity:.82}
+html[data-theme="light"] .moe{filter:none}
 html[data-theme="light"] .card{box-shadow:0 14px 34px rgba(10,41,56,.08)}
 html[data-theme="light"] .btn:not(.ghost){background:linear-gradient(90deg,#3ecf8e,#5fe0c0);box-shadow:0 10px 24px -10px rgba(18,168,122,.55)}
 html[data-theme="light"] .tile svg{stroke:#0e8c80}

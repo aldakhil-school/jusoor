@@ -18,11 +18,8 @@
     root.dataset.themePref = p;
     const m = document.querySelector('meta[name="theme-color"]');
     if (m) m.content = t === 'light' ? '#f4f9fb' : '#08222f';
-    document.querySelectorAll('.theme-btn').forEach(b => {
-      b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[p]}</svg>`;
-      b.setAttribute('aria-label', `المظهر: ${NAMES[p]}. اضغط للتغيير`);
-      b.title = `المظهر: ${NAMES[p]}`;
-    });
+    // شعار الوزارة: الملوّن الرسمي في الفاتح، والأبيض في الداكن
+    document.querySelectorAll('img.moe').forEach(i => { const src = t === 'light' ? 'assets/moe-logo.png' : 'assets/moe-logo-white.png'; if (i.getAttribute('src') !== src) i.setAttribute('src', src); });
     document.querySelectorAll('.theme-seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === p));
   }
   function set(p) { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch {} apply(); }
@@ -32,14 +29,6 @@
   window.addEventListener('storage', e => { if (e.key === KEY) apply(); });
 
   document.addEventListener('DOMContentLoaded', () => {
-    // زر في الشريط العلوي يدور بين: تلقائي ← فاتح ← داكن
-    const bar = document.querySelector('.top .wrap'), nav = bar && bar.querySelector('.nav');
-    if (bar) {
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'theme-btn';
-      b.addEventListener('click', () => set(ORDER[(ORDER.indexOf(pref()) + 1) % ORDER.length]));
-      nav ? nav.after(b) : bar.append(b);
-    }
     // خيار واضح في صفحة «المزيد»
     const list = document.querySelector('#p-more .more-list');
     if (list) {
