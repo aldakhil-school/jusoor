@@ -312,84 +312,6 @@ function shuraPage() {
   });
 }
 
-/* ══════════ استبانة بطاقة المجتمع المحلي (أداة رسمية، متاحة في كل المراحل) ══════════ */
-// الخطوة ٠ بيانات المجيب، ثم خطوة لكل مؤشر، ثم التقييم العام. يُحفظ التقدّم على الجهاز حتى الإرسال.
-async function communityPage() {
-  const f = $('#fMujtama'), M = window.COMMUNITY; if (!f || !M || f.dataset.ready) return; f.dataset.ready = 1;
-  const err = $('#mjErr'), nav = $('#mjNav'), prev = $('#mjPrev'), next = $('#mjNext');
-  // السكربت القديم يرفض هذا النموذج دون أن يعرف الموقع (الإرسال no-cors)، فلا يُفتح إلا إذا أكّد السكربت أنه يعرفه
-  if (C.api) {
-    f.innerHTML = '<p class="muted">جارٍ التحميل…</p>'; nav.hidden = true;
-    let s = null; try { s = await api.stats(); } catch {}
-    if (!s || !('community' in s)) {
-      f.innerHTML = `<h2>تُفتح الاستبانة قريباً</h2><p class="muted">نجهّز استقبال الإجابات، وتُفتح خلال أيام بإذن الله.</p>`;
-      nav.hidden = true; $('#mjBar').hidden = true; delete f.dataset.ready; return;
-    }
-  }
-  const opt = (name, o, multi) => `<div class="opts" data-name="${name}"${multi ? ' data-multi="1"' : ''} data-opts="${o.join('|')}"></div>`;
-  const hint = it => it.t === 'multi' ? ' <span class="hint">(يمكن اختيار أكثر من إجابة)</span>' : '';
-  let n = 0;
-  const item = it => {
-    if (it.t === 'text') return `<div class="q"><label for="mj-${it.id}">${esc(it.q)} <span class="hint">(اختياري)</span></label><textarea class="inp" id="mj-${it.id}" name="${it.id}" rows="3" maxlength="500"></textarea></div>`;
-    const num = AR(++n);
-    if (it.t === 'matrix') return `<div class="q mj-mx"><div class="ql"><b class="g">${num}.</b> ${esc(it.q)}</div>` +
-      it.rows.map((r, i) => `<div class="mj-row" data-req="${it.id}_${i + 1}"><span>${esc(r)}</span>${opt(`${it.id}_${i + 1}`, it.cols)}</div>`).join('') + `</div>`;
-    return `<div class="q" data-req="${it.id}"><div class="ql"><b class="g">${num}.</b> ${esc(it.q)}${hint(it)}</div>${opt(it.id, it.o, it.t === 'multi')}` +
-      (it.other ? `<input class="inp mj-other" name="${it.id}o" maxlength="200" placeholder="إذا اخترت «أخرى» فحدّدها" hidden>` : '') + `</div>`;
-  };
-  const yrs = M.years, g = C.grades;
-  const step0 = `<fieldset class="mj-step"><h2>معلومات عامة</h2><p class="muted" style="font-size:15px">${esc(C.school)} · المرحلة الثانوية · حكومي · تعليم جدة</p>
-    <div class="q" data-req="role"><div class="ql">الفئة</div>${opt('role', M.roles)}</div>
-    <div class="q mj-x" data-x="ولي أمر" data-k="kids" hidden><div class="ql">عدد الأبناء في المدرسة</div>${opt('kids', M.kids)}</div>
-    <div class="q mj-x" data-x="معلم|إداري" data-k="years" hidden><div class="ql">سنوات الخبرة في المدرسة</div>${opt('years', yrs)}</div>
-    <div class="q mj-x" data-x="طالب" data-k="grade" hidden><div class="ql">الصف الدراسي</div>${opt('grade', g)}</div>
-    <div class="q mj-x" data-x="شريك مجتمعي" data-k="org" hidden><label for="mj-org">اسم الجهة</label><input class="inp" id="mj-org" name="org" maxlength="120"></div>
-    <div class="q"><label for="mj-name">اسم المقيّم <span class="hint">(اختياري)</span></label><input class="inp" id="mj-name" name="name" maxlength="80" autocomplete="off"></div></fieldset>`;
-  f.innerHTML = step0 + M.steps.map(s => `<fieldset class="mj-step" hidden><h2>${esc(s.title)}${s.code ? ` <span class="pill">${s.code}</span>` : ''}</h2>
-    <p class="muted" style="font-size:15px">${esc(s.para)}</p>${s.items.map(item).join('')}</fieldset>`).join('');
-  buildOpts(f); nav.hidden = false;
-  const steps = [...f.querySelectorAll('.mj-step')], T = steps.length;
-  $('#mjBar').innerHTML = steps.map(() => '<i></i>').join('');
-  let st = 0;
-  const role = () => (f.querySelector('[name=role]:checked') || {}).value || '';
-  const sync = () => { // سؤال الفئة الخاص: يظهر ويُطلب لفئته فقط، و«أخرى» تُظهر خانة التحديد
-    f.querySelectorAll('.mj-x').forEach(x => { const on = x.dataset.x.split('|').includes(role()); x.hidden = !on; on ? x.dataset.req = x.dataset.k : delete x.dataset.req; });
-    f.querySelectorAll('.mj-other').forEach(i => { const on = !!f.querySelector(`[name="${i.name.slice(0, -1)}"][value="أخرى"]:checked`); i.hidden = !on; if (!on) i.value = ''; });
-  };
-  const put = a => f.querySelectorAll('[name]').forEach(el => { const v = a[el.name]; if (v == null) return; // الخيار الواحد قد يحوي «، » فيُقارن كاملاً
-    if (el.type === 'radio') el.checked = v === el.value; else if (el.type === 'checkbox') el.checked = String(v).split('، ').includes(el.value); else el.value = v; });
-  const draft = store.get('mj_draft', null); if (draft) { put(draft.a || {}); st = Math.min(T - 1, draft.st || 0); }
-  const save = () => store.set('mj_draft', { st, a: collect(f) });
-  const show = () => {
-    sync(); steps.forEach((s, i) => s.hidden = i !== st);
-    $$('#mjBar i').forEach((x, i) => x.classList.toggle('on', i <= st));
-    $('#mjLbl').textContent = `الخطوة ${AR(st + 1)} من ${AR(T)}`;
-    prev.style.visibility = st ? 'visible' : 'hidden'; next.textContent = st === T - 1 ? 'إرسال' : 'التالي'; err.textContent = '';
-  };
-  f.addEventListener('change', () => { sync(); save(); });
-  f.addEventListener('input', save);
-  prev.onclick = () => { if (st) { st--; save(); show(); f.scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
-  next.onclick = async () => {
-    if (!validate(steps[st], err)) return;
-    if (st < T - 1) { st++; save(); show(); f.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
-    const a = collect(f), r = a.role, row = { role: r, name: a.name || '' };
-    if (r === 'ولي أمر') row.kids = a.kids; if (r === 'معلم' || r === 'إداري') row.years = a.years;
-    if (r === 'طالب') row.grade = a.grade; if (r === 'شريك مجتمعي') row.org = a.org;
-    M.steps.forEach(s => s.items.forEach(it => {
-      if (it.t === 'matrix') it.rows.forEach((_, i) => { const k = `${it.id}_${i + 1}`; row[k] = a[k]; });
-      else if (it.t === 'text') row[it.id] = a[it.id] || '';
-      else { row[it.id] = a[it.id]; if (it.other) row[it.id + 'o'] = a[it.id + 'o'] || ''; }
-    }));
-    next.disabled = true;
-    try { await send('community', row); } catch { next.disabled = false; return sendErr(err); }
-    next.disabled = false; store.set('mj_draft', null); store.set('community', { at: Date.now() });
-    f.hidden = nav.hidden = $('#mjBar').hidden = $('#mjLbl').hidden = true; $('#mjDone').hidden = false;
-    $('#mjDone').scrollIntoView({ behavior: 'smooth', block: 'center' });
-  };
-  $('#mjAgain').onclick = () => { f.reset(); st = 0; save(); f.hidden = nav.hidden = $('#mjBar').hidden = $('#mjLbl').hidden = false; $('#mjDone').hidden = true; show(); f.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-  show();
-}
-
 /* ══════════ أثر جسور (المرحلة ٤-٥) ══════════ */
 async function atharPage() {
   const box = $('#athar'); if (!box) return;
@@ -427,7 +349,6 @@ return {
     if (id === 'contest') contestPage();
     if (id === 'khibra') expertPage();
     if (id === 'shura') shuraPage();
-    if (id === 'mujtama') communityPage();
     if (id === 'athar') atharPage();
     if (id === 'card') myBridge();
   },
