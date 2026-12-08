@@ -399,3 +399,15 @@ html[data-theme="light"] svg [fill="rgba(255,255,255,.5)"],html[data-theme="ligh
 html[data-theme="light"] svg [stroke="#fff"]{stroke:#0b2a38}
 html[data-theme="light"] svg text[fill="#fff"]{fill:var(--ink)}
 html[data-theme="light"] svg text[fill="#9dbccb"]{fill:var(--muted)}
+
+/* استبانة بطاقة المجتمع المحلي */
+.mj-step{border:0;margin:0;padding:0;min-width:0}
+.mj-step h2 .pill{vertical-align:middle;font-size:12px;margin-inline-start:6px}
+.mj-mx .ql{margin-bottom:4px}
+.mj-row{display:flex;justify-content:space-between;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:10px 0;border-top:1px dashed var(--line)}
+.mj-row>span{font-weight:500;font-size:15.5px}
+.mj-row.miss>span{color:var(--err)}
+.mj-row .opts{gap:6px}
+.mj-row .opt span{padding:7px 12px;font-size:14px}
+.mj-other{margin-top:10px}
+#mjNav{margin-top:14px}
